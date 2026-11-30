@@ -10,7 +10,7 @@ python examples/endpoint.py "用一句话介绍你的能力"
 python examples/endpoint.py resume SESSION_ID INPUT_EVENT_ID
 ```
 
-切换预设只需修改 `MA_PROVIDER`。例如 Google 使用 `MA_GOOGLE_ENDPOINT`、`MA_GOOGLE_API_KEY` 和托管 `MA_GOOGLE_AGENT_ID`。临时覆盖地址用 `MA_ENDPOINT`。省略厂商名时从官方地址识别协议，读取 `MA_API_KEY`、`MA_AGENT_ID`、`MA_ENVIRONMENT_ID`。私有网关须指定厂商名。<a href="https://github.com/zero-harness/managed-agent-x/blob/main/examples/README.md" target="_blank" rel="noopener noreferrer">十一家厂商的 endpoint、认证与资源要求</a>
+切换预设只需修改 `MA_PROVIDER`。例如 Google 使用 `MA_GOOGLE_ENDPOINT`、`MA_GOOGLE_API_KEY` 和托管 `MA_GOOGLE_AGENT_ID`。临时覆盖地址用 `MA_ENDPOINT`。省略厂商名时从官方地址识别协议，读取 `MA_API_KEY`、`MA_AGENT_ID`、`MA_ENVIRONMENT_ID`。私有网关须指定厂商名。<a href="https://github.com/zero-harness/managed-agent-x/blob/main/examples/README.md" target="_blank" rel="noopener noreferrer">十一个托管产品的 endpoint、认证与资源要求</a>
 
 ## 在同一会话连续提问
 

@@ -14,7 +14,7 @@ We want teams to build agent applications with a harness supplied and operated b
 
 ## Run a managed agent
 
-Configure the provider credential and resource IDs once, then change `MA_PROVIDER` or override `MA_ENDPOINT`. The same call handles all eleven providers.
+Configure the provider credential and resource IDs once, then change `MA_PROVIDER` or override `MA_ENDPOINT`. The same call handles all eleven products.
 
 ```sh
 python -m pip install '.[redis,aws]'
@@ -33,15 +33,17 @@ MA_PROVIDER=CATPAW python examples/endpoint.py "Hello"
 
 ## Who already runs the agent loop for you?
 
+Alibaba has two entries. Model Studio uses a workspace API key (`BAILIAN`), while Qoder Cloud Agents in Managed Mode uses a Qoder access token (`QODER`).
+
 | Provider | Managed product |
 | --- | --- |
 | Anthropic | <a href="https://platform.claude.com/docs/en/managed-agents/sessions" target="_blank" rel="noopener noreferrer">Claude Managed Agents</a> |
 | Z.ai | <a href="https://docs.bigmodel.cn/cn/managed-agents/quickstart" target="_blank" rel="noopener noreferrer">Z Managed Agents</a> |
 | Kimi | <a href="https://platform.kimi.com/docs/hosted-agents/overview" target="_blank" rel="noopener noreferrer">Kimi Hosted Agents</a> |
-| Alibaba Cloud | <a href="https://help.aliyun.com/zh/model-studio/session-api/" target="_blank" rel="noopener noreferrer">Model Studio Managed Agents</a> |
+| Alibaba | <a href="https://help.aliyun.com/zh/model-studio/session-api/" target="_blank" rel="noopener noreferrer">Alibaba Cloud Model Studio Managed Agents</a> |
+| Alibaba | <a href="https://docs.qoder.com/cloud-agents/overview" target="_blank" rel="noopener noreferrer">Qoder Cloud Agents</a> |
 | Volcengine | <a href="https://docs.volcengine.com/docs/ark/start-session?lang=zh" target="_blank" rel="noopener noreferrer">Ark Managed Agents</a> |
 | Meituan | <a href="https://catpaw.meituan.com/docs#/agent/api-reference" target="_blank" rel="noopener noreferrer">CatPaw Managed Agents</a> |
-| Qoder | <a href="https://docs.qoder.com/cloud-agents/overview" target="_blank" rel="noopener noreferrer">Qoder Cloud Agents</a> |
 | OpenAI | <a href="https://developers.openai.com/api/docs/guides/agents-api/architecture" target="_blank" rel="noopener noreferrer">Agents API (managed Codex harness)</a> |
 | Google | <a href="https://ai.google.dev/gemini-api/docs/custom-agents" target="_blank" rel="noopener noreferrer">Gemini Managed Agents (configurable Antigravity)</a> |
 | Microsoft | <a href="https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents" target="_blank" rel="noopener noreferrer">Foundry Prompt Agents</a> |
