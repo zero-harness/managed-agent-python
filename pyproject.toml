@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "managed-agent-redis-relay"
+version = "0.1.0"
+description = "Redis Streams relay for managed agent runs"
+requires-python = ">=3.9"
+dependencies = ["redis>=5,<8"]
+
+[tool.setuptools]
+packages = ["managed_agent_relay"]
+
+[tool.setuptools.package-data]
+managed_agent_relay = ["relay.lua"]

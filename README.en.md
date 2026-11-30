@@ -43,3 +43,5 @@ The CatPaw harness plans each step and selects a tool. Sandboxes isolate code ex
 ![CatPaw architecture with the harness on the left, sandboxes and server tools on the right, and a recoverable event queue above](assets/catpaw-brain-hand-decoupling.png)
 
 <a href="https://catpaw.meituan.com/docs#/agent/architecture" target="_blank" rel="noopener noreferrer">Source: Meituan CatPaw Managed Agents architecture</a>
+
+<a href="examples/README.md" target="_blank" rel="noopener noreferrer">Optional Redis Streams relay and multi-instance SSE example</a>

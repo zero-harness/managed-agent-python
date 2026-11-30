@@ -43,3 +43,5 @@ CatPaw Harness 规划步骤、选择工具。沙箱隔离执行代码和文件�
 ![美团妙手脑手分离架构：左侧为 Harness 决策循环，右侧为沙箱和服务端工具，顶部为可恢复事件队列](assets/catpaw-brain-hand-decoupling.png)
 
 <a href="https://catpaw.meituan.com/docs#/agent/architecture" target="_blank" rel="noopener noreferrer">来源：美团妙手 Managed Agents 技术架构</a>
+
+<a href="examples/README.md" target="_blank" rel="noopener noreferrer">可选 Redis Streams 接力模块与跨实例 SSE 示例</a>
