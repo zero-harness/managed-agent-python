@@ -1,6 +1,6 @@
 # 厂商接入与跨实例续读
 
-在仓库根目录执行 `python -m pip install '.[redis,aws]'`。仅使用 HTTP 厂商时可执行 `python -m pip install .`。Redis 与 AWS 分别使用 `redis`、`aws` extra。 将凭据和已开通的托管资源 ID 注入进程环境。
+在仓库根目录执行 `python -m pip install '.[redis]'`。仅使用 HTTP 厂商时可执行 `python -m pip install .`。Redis 接力使用 `redis` extra。将凭据和已开通的托管资源 ID 注入进程环境。
 
 ```sh
 export MA_CATPAW_ENDPOINT=https://api.catpaw.meituan.com/v1
@@ -10,7 +10,7 @@ python examples/endpoint.py "用一句话介绍你的能力"
 python examples/endpoint.py resume SESSION_ID INPUT_EVENT_ID
 ```
 
-切换预设只需修改 `MA_PROVIDER`。例如 Google 使用 `MA_GOOGLE_ENDPOINT`、`MA_GOOGLE_API_KEY` 和托管 `MA_GOOGLE_AGENT_ID`。临时覆盖地址用 `MA_ENDPOINT`。省略厂商名时从官方地址识别协议，读取 `MA_API_KEY`、`MA_AGENT_ID`、`MA_ENVIRONMENT_ID`。私有网关须指定厂商名。<a href="https://github.com/zero-harness/managed-agent-x/blob/main/examples/README.md" target="_blank" rel="noopener noreferrer">十一个托管产品的 endpoint、认证与资源要求</a>
+切换预设只需修改 `MA_PROVIDER`。例如 百炼 Managed Agents 使用 `MA_BAILIAN_ENDPOINT`、`MA_BAILIAN_API_KEY`、`MA_BAILIAN_AGENT_ID` 和 `MA_BAILIAN_ENVIRONMENT_ID`。临时覆盖地址用 `MA_ENDPOINT`。省略厂商名时从官方地址识别协议，读取 `MA_API_KEY`、`MA_AGENT_ID`、`MA_ENVIRONMENT_ID`。私有网关须指定厂商名。<a href="https://github.com/zero-harness/managed-agent-x/blob/main/examples/README.md" target="_blank" rel="noopener noreferrer">七个托管产品的 endpoint、认证与资源要求</a>
 
 ## 在同一会话连续提问
 
@@ -46,6 +46,6 @@ python examples/relay.py serve run-demo
 curl -N http://127.0.0.1:8080/events
 ```
 
-重连时发送 `Last-Event-ID`，值取上次成功处理的 Redis 事件 ID。示例只监听回环地址，使用固定 scope。业务服务应在读写前鉴权，并让后台任务调度器对未完成 run 调用 `recover`。七个适配器能转发完整消息，三个以原生任务查询结果，AWS 在首次请求内返回结果。缺失可恢复回执时，终态为 `UNKNOWN`。
+重连时发送 `Last-Event-ID`，值取上次成功处理的 Redis 事件 ID。示例只监听回环地址，使用固定 scope。业务服务应在读写前鉴权，并让后台任务调度器对未完成 run 调用 `recover`。七个适配器都能从会话历史补回完整消息。缺失可恢复回执时，终态为 `UNKNOWN`。
 
 只试 Redis 接力可依次运行 `python examples/relay.py pause run-local`、`python examples/relay.py recover run-local`、`python examples/relay.py read run-local`。这些命令使用本地样例数据。<a href="https://github.com/zero-harness/managed-agent-x/blob/main/managed-agent-redis/README.md" target="_blank" rel="noopener noreferrer">租约、有效期与恢复边界</a> · <a href="https://github.com/zero-harness/managed-agent-x/blob/main/contracts/runtime" target="_blank" rel="noopener noreferrer">三端共享契约测试</a>

@@ -1,11 +1,10 @@
 import http.client
 import json
-import re
 import time
 from contextlib import contextmanager
 from urllib.parse import quote, urlencode, urlsplit
 
-from .protocol import SESSION, PREVIEWS, TurnResult, assistant, binding, decode_response, event, reply
+from .protocol import PREVIEWS, TurnResult, binding, event
 
 
 class ManagedAgentError(RuntimeError):
@@ -36,25 +35,17 @@ class Client:
     def __init__(self, endpoint, api_key=None, provider=None):
         self.provider, self.endpoint = binding(endpoint, provider)
         p = self.provider
-        self.capabilities = frozenset(({"TURN_LOOKUP"} if p != "aws" else set()) |
-                                      ({"SESSION_EVENTS"} if p in SESSION else set()))
+        self.capabilities = frozenset({"TURN_LOOKUP", "SESSION_EVENTS"})
         self.headers = {}
-        if p == "aws":
-            if api_key:
-                raise ValueError("AWS uses IAM credentials")
-            return
         required(api_key)
         if p in ("anthropic", "catpaw"):
             self.headers["x-api-key"] = api_key
-        elif p == "google":
-            self.headers.update({"x-goog-api-key": api_key, "Api-Revision": "2026-05-20"})
         else:
             self.headers["Authorization"] = "Bearer " + api_key
         self.headers.update({
             "anthropic": {"anthropic-beta": "managed-agents-2026-04-01", "anthropic-version": "2023-06-01"},
             "kimi": {"kimi-api-version": "2026-09-01-beta"},
             "zhipu": {"zai-version": "2026-05-26", "zai-beta": "managed-agents-2026-09-22"},
-            "openai": {"OpenAI-Beta": "agents=v1"},
         }.get(p, {}))
 
     @contextmanager
@@ -97,18 +88,12 @@ class Client:
                     raise SubmissionUnknown(session) from exc
                 raise ManagedAgentError("Invalid provider JSON") from exc
 
-    def _sessions(self):
-        if self.provider not in SESSION:
-            raise NotImplementedError("Session events unavailable on this adapter")
-
     def resource(self, kind, id_):
-        self._sessions()
         if kind not in {"agents", "environments", "sessions"}:
             raise ValueError("Invalid resource kind")
         return self._json("/" + kind + "/" + segment(id_))
 
     def create_session(self, agent, environment, title=None):
-        self._sessions()
         body = {"environment_id": required(environment)}
         key = "agent_id" if self.provider == "kimi" else "agent"
         body[key] = {"id": required(agent), "type": "agent"} if self.provider == "bailian" else required(agent)
@@ -120,7 +105,6 @@ class Client:
         return result
 
     def send(self, session_id, text):
-        self._sessions()
         blocks = [{"type": "text", "text": required(text)}]
         msg = {"type": "user.message", "content": blocks}
         if self.provider == "kimi":
@@ -132,7 +116,6 @@ class Client:
         return (receipt.get("data") or [{}])[0].get("id") or None
 
     def list_events(self, session_id, token=None):
-        self._sessions()
         kimi = self.provider == "kimi"
         query = {"order": "asc", "page_size" if kimi else "limit": 100}
         if token is not None:
@@ -146,7 +129,6 @@ class Client:
 
     @contextmanager
     def stream(self, session_id, cursor=None):
-        self._sessions()
         path = "/sessions/" + segment(session_id) + "/events/stream"
         headers = {}
         if self.provider == "kimi":
@@ -224,33 +206,8 @@ class Client:
 
     def submit(self, agent, environment, text):
         required(text)
-        p = self.provider
-        if p in SESSION:
-            session = self.create_session(agent, environment)["id"]
-            return dict(sessionId=session, inputId=self.send(session, text))
-        if p == "aws":
-            from .aws import invoke
-            return invoke(self.endpoint, agent, text)
-        body = {"input": text}
-        if p == "openai":
-            body.update(agent_id=required(agent), environment={"type": "openai_hosted"})
-            if environment:
-                body["environment"]["environment_id"] = environment
-            path = "/agents/sessions"
-        elif p == "google":
-            body.update(agent=required(agent), background=True)
-            if environment:
-                body["environment"] = environment
-            path = "/interactions"
-        else:
-            body["background"] = True
-            path = "/responses?api-version=v1"
-        result = self._json(path, body)
-        if not result.get("id"):
-            raise SubmissionUnknown(None)
-        if p == "openai":
-            return dict(sessionId=result["id"], inputId=None)
-        return dict(sessionId=result["id"], inputId=result["id"], initialReply=decode_response(p, result))
+        session_id = self.create_session(agent, environment)["id"]
+        return dict(sessionId=session_id, inputId=self.send(session_id, text))
 
     def await_turn(self, turn, timeout=120):
         if timeout < 0:
@@ -258,9 +215,6 @@ class Client:
         cached = turn.get("initialReply")
         if cached and cached["state"] != "RUNNING":
             return cached
-        if self.provider == "aws":
-            raise NotImplementedError("No durable AWS turn lookup")
-        session = segment(turn["sessionId"])
         end = time.monotonic() + timeout
 
         def read(f):
@@ -276,61 +230,16 @@ class Client:
                     if time.monotonic() >= end:
                         raise
 
-        def get(path):
-            return read(lambda: self._json(path))
-
         reducer = TurnResult(turn.get("inputId"))
         while True:
-            if self.provider in SESSION:
-                for page in self._pages(turn["sessionId"], read):
-                    for e in page["data"]:
-                        reducer.accept(e)
-                    if timeout and time.monotonic() >= end:
-                        break
-                result = reducer.value
-            elif self.provider == "openai":
-                result = self._openai(session, turn.get("inputId"), get, end if timeout else None)
-            else:
-                path = "/interactions/" + session if self.provider == "google" else "/responses/" + session + "?api-version=v1"
-                result = decode_response(self.provider, get(path))
+            for page in self._pages(turn["sessionId"], read):
+                for e in page["data"]:
+                    reducer.accept(e)
+                if timeout and time.monotonic() >= end:
+                    break
+            result = reducer.value
             if result["state"] != "RUNNING" or time.monotonic() >= end:
                 return result
             time.sleep(min(0.25, max(0, end - time.monotonic())))
             if time.monotonic() >= end:
                 return result
-
-    def _openai(self, session, input_id, get, deadline):
-        base = "/agents/sessions/" + session
-        if input_id:
-            root = get(base + "/turns/" + segment(input_id))
-        else:
-            rows = get(base + "/turns?order=asc&limit=1").get("data")
-            if not isinstance(rows, list):
-                raise ManagedAgentError("Missing turns array")
-            root = rows[0] if rows else {}
-        status = root.get("status", "")
-        if not root or status in {"queued", "in_progress", "waiting"}:
-            detail = get(base)
-            name = detail.get("status")
-            if name in ("requires_action", "budget_reached"):
-                ids = [a.get("request_id") or a.get("call_id") for a in detail.get("required_actions", [])]
-                return reply("NEEDS_ACTION", reason=name, ids=filter(None, ids))
-            return reply("FAILED", reason=name) if name == "failed" else reply("RUNNING", reason=status)
-        if status != "completed":
-            return decode_response("openai", root)
-        path = base + "/turns/" + segment(root.get("id")) + "/items?"
-        query, seen, text = {"order": "asc", "limit": 100}, set(), ""
-        while True:
-            page = get(path + urlencode(query))
-            if not isinstance(page.get("data"), list):
-                raise ManagedAgentError("Missing items array")
-            text += assistant(page["data"])
-            if not page.get("has_more"):
-                return reply("COMPLETED", text, status)
-            cursor = page.get("last_id")
-            if not cursor or cursor in seen:
-                raise ManagedAgentError("Invalid items cursor")
-            seen.add(cursor)
-            query["after"] = cursor
-            if deadline and time.monotonic() >= deadline:
-                return reply("RUNNING", text, "reading_items")

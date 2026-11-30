@@ -14,10 +14,10 @@
 
 ## 跑通第一轮对话
 
-先配置厂商凭据和托管资源 ID。之后改 `MA_PROVIDER` 即可切换预设，也可以用 `MA_ENDPOINT` 覆盖地址。十一个产品共用同一段调用代码。
+先配置厂商凭据和托管资源 ID。之后改 `MA_PROVIDER` 即可切换预设，也可以用 `MA_ENDPOINT` 覆盖地址。七个托管产品共用同一段调用代码。
 
 ```sh
-python -m pip install '.[redis,aws]'
+python -m pip install '.[redis]'
 MA_PROVIDER=CATPAW python examples/endpoint.py "用一句话介绍你的能力"
 ```
 
@@ -33,7 +33,7 @@ MA_PROVIDER=CATPAW python examples/endpoint.py "用一句话介绍你的能力"
 
 ## 哪些厂商已经替你跑 Agent 循环？
 
-同属阿里巴巴的两款产品分别接入。百炼使用工作空间 API Key（`BAILIAN`），Qoder Cloud Agents 托管模式使用 Qoder 访问令牌（`QODER`）。
+同属阿里巴巴的两款产品分别接入。百炼使用工作空间 API Key（`BAILIAN`），Qoder Cloud Agents 托管模式使用 Qoder 访问令牌（`QODER`）。 <a href="https://github.com/zero-harness/managed-agent-x/blob/main/docs/protocol-review.md" target="_blank" rel="noopener noreferrer">查看 11 款产品的协议准入结论</a>
 
 | 厂商 | 已接入的托管产品 |
 | --- | --- |
@@ -44,10 +44,6 @@ MA_PROVIDER=CATPAW python examples/endpoint.py "用一句话介绍你的能力"
 | 阿里巴巴 | <a href="https://docs.qoder.com/cloud-agents/overview" target="_blank" rel="noopener noreferrer">Qoder Cloud Agents</a> |
 | 火山引擎 | <a href="https://docs.volcengine.com/docs/ark/start-session?lang=zh" target="_blank" rel="noopener noreferrer">方舟 Managed Agents</a> |
 | 美团 | <a href="https://catpaw.meituan.com/docs#/agent/api-reference" target="_blank" rel="noopener noreferrer">CatPaw Managed Agents</a> |
-| OpenAI | <a href="https://developers.openai.com/api/docs/guides/agents-api/architecture" target="_blank" rel="noopener noreferrer">Agents API（托管 Codex）</a> |
-| Google | <a href="https://ai.google.dev/gemini-api/docs/custom-agents" target="_blank" rel="noopener noreferrer">Gemini Managed Agents（可配置的 Antigravity）</a> |
-| Microsoft | <a href="https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents" target="_blank" rel="noopener noreferrer">Foundry Prompt Agents</a> |
-| AWS | <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html" target="_blank" rel="noopener noreferrer">Amazon Bedrock AgentCore harness</a> |
 
 ## 美团 CatPaw 的「脑手分离」架构
 

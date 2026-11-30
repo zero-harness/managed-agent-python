@@ -14,10 +14,10 @@ We want teams to build agent applications with a harness supplied and operated b
 
 ## Run a managed agent
 
-Configure the provider credential and resource IDs once, then change `MA_PROVIDER` or override `MA_ENDPOINT`. The same call handles all eleven products.
+Configure the provider credential and resource IDs once, then change `MA_PROVIDER` or override `MA_ENDPOINT`. The same call handles all seven products.
 
 ```sh
-python -m pip install '.[redis,aws]'
+python -m pip install '.[redis]'
 MA_PROVIDER=CATPAW python examples/endpoint.py "Hello"
 ```
 
@@ -33,7 +33,7 @@ MA_PROVIDER=CATPAW python examples/endpoint.py "Hello"
 
 ## Who already runs the agent loop for you?
 
-Alibaba has two entries. Model Studio uses a workspace API key (`BAILIAN`), while Qoder Cloud Agents in Managed Mode uses a Qoder access token (`QODER`).
+Alibaba has two entries. Model Studio uses a workspace API key (`BAILIAN`), while Qoder Cloud Agents in Managed Mode uses a Qoder access token (`QODER`). <a href="https://github.com/zero-harness/managed-agent-x/blob/main/docs/protocol-review.md" target="_blank" rel="noopener noreferrer">Protocol admission review for all 11 products</a>
 
 | Provider | Managed product |
 | --- | --- |
@@ -44,10 +44,6 @@ Alibaba has two entries. Model Studio uses a workspace API key (`BAILIAN`), whil
 | Alibaba | <a href="https://docs.qoder.com/cloud-agents/overview" target="_blank" rel="noopener noreferrer">Qoder Cloud Agents</a> |
 | Volcengine | <a href="https://docs.volcengine.com/docs/ark/start-session?lang=zh" target="_blank" rel="noopener noreferrer">Ark Managed Agents</a> |
 | Meituan | <a href="https://catpaw.meituan.com/docs#/agent/api-reference" target="_blank" rel="noopener noreferrer">CatPaw Managed Agents</a> |
-| OpenAI | <a href="https://developers.openai.com/api/docs/guides/agents-api/architecture" target="_blank" rel="noopener noreferrer">Agents API (managed Codex harness)</a> |
-| Google | <a href="https://ai.google.dev/gemini-api/docs/custom-agents" target="_blank" rel="noopener noreferrer">Gemini Managed Agents (configurable Antigravity)</a> |
-| Microsoft | <a href="https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents" target="_blank" rel="noopener noreferrer">Foundry Prompt Agents</a> |
-| AWS | <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html" target="_blank" rel="noopener noreferrer">Amazon Bedrock AgentCore harness</a> |
 
 ## How Meituan CatPaw separates planning from execution
 

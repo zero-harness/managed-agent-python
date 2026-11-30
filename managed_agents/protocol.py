@@ -4,8 +4,9 @@ from urllib.parse import urlsplit
 
 HOSTS = {
     "api.anthropic.com": ("anthropic", "/v1"), "api.moonshot.cn": ("kimi", "/v1"),
-    "api.catpaw.meituan.com": ("catpaw", "/v1"), "api.openai.com": ("openai", "/v1"),
-    "generativelanguage.googleapis.com": ("google", "/v1beta"), "api.qoder.com": ("qoder", "/api/v1/cloud"),
+    "api.catpaw.meituan.com": ("catpaw", "/v1"),
+    "api.qoder.com.cn": ("qoder", "/api/v1/cloud"),
+    "api.qoder.com": ("qoder", "/api/v1/cloud"),
     "agent-api.bigmodel.cn": ("zhipu", "/api/agent/managed/v1"), "ark.cn-beijing.volces.com": ("ark", "/api/v3"),
 }
 SESSION = {"anthropic", "kimi", "zhipu", "catpaw", "ark", "qoder", "bailian"}
@@ -24,12 +25,11 @@ def binding(endpoint, provider):
     known = HOSTS.get(u.hostname)
     if re.fullmatch(r"ws[-_][a-z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com", u.hostname):
         known = ("bailian", "/api/v1/agentstudio")
-    elif re.fullmatch(r"bedrock-agentcore\.[a-z0-9-]+\.amazonaws\.com(\.cn)?", u.hostname):
-        known = ("aws", "")
-    elif re.fullmatch(r"[a-z0-9-]+\.services\.ai\.azure\.com", u.hostname):
-        if not re.fullmatch(r"/api/projects/[^/]+/agents/[^/]+/endpoint/protocols/openai", path):
-            raise ValueError("Expected an agent-scoped Foundry endpoint")
-        known = ("microsoft", path)
+    if (u.hostname in {"api.openai.com", "generativelanguage.googleapis.com", "dashscope.aliyuncs.com",
+                       "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com"}
+            or u.hostname.endswith(".services.ai.azure.com")
+            or re.fullmatch(r"bedrock-agentcore\.[a-z0-9-]+\.amazonaws\.com(\.cn)?", u.hostname)):
+        raise ValueError("No supported Managed Agent session/event protocol at this endpoint")
     selected = provider.lower() if provider else None
     if known:
         name, expected = known
@@ -38,8 +38,8 @@ def binding(endpoint, provider):
         if path not in ("", expected) and not (name == "zhipu" and path == "/api/agent/managed"):
             raise ValueError("Invalid API base path")
         selected, path = name, expected
-    elif selected not in SESSION | {"google", "aws", "microsoft", "openai"}:
-        raise ValueError("Specify the gateway protocol")
+    if selected not in SESSION:
+        raise ValueError("Expected a supported Managed Agent session/event protocol")
     if selected in {"kimi", "anthropic"} and not path.endswith("/v1"):
         path += "/v1"
     return selected, u._replace(path=path).geturl()
@@ -51,30 +51,6 @@ def reply(state, text="", reason="", ids=()):
 
 def content(blocks, kind):
     return "".join(b.get("text", "") for b in (blocks or ()) if b.get("type") == kind)
-
-
-def assistant(items):
-    return "".join(content(i.get("content", []), "output_text") for i in items
-                   if i.get("role") == "assistant" and i.get("type") == "message")
-
-
-def decode_response(provider, obj):
-    status = obj.get("status", "")
-    state = {"completed": "COMPLETED", "queued": "RUNNING", "in_progress": "RUNNING", "running": "RUNNING",
-             "requires_action": "NEEDS_ACTION", "requires_input": "NEEDS_ACTION", "failed": "FAILED",
-             "incomplete": "FAILED", "canceled": "TERMINATED", "cancelled": "TERMINATED"}.get(status, "UNKNOWN")
-    if provider == "google":
-        steps = obj.get("steps", [])
-        text = "".join(content(s.get("content", []), "text") for s in steps if s.get("type") == "model_output")
-        answered = {s.get("call_id") for s in steps if s.get("type") == "function_result"}
-        ids = dict.fromkeys(s["id"] for s in steps if s.get("type") == "function_call" and s.get("id") and s["id"] not in answered)
-        return reply(state, text, status, ids if state == "NEEDS_ACTION" else [])
-    items = obj.get("output", [])
-    ids = [i.get("call_id", "") if i.get("type") == "function_call" else i.get("id", "")
-           for i in items if i.get("type") in ("function_call", "mcp_approval_request")]
-    if ids and state == "COMPLETED":
-        return reply("NEEDS_ACTION", assistant(items), "requires_action", ids)
-    return reply(state, assistant(items), status)
 
 
 def event(provider, raw):
