@@ -10,7 +10,18 @@
 
 We want teams to build agent applications with a harness supplied and operated by their cloud provider. The provider runs the model and tool loop and maintains session state. Developers define the task, connect their business tools, and decide which actions need approval.
 
-**Managed Agent X takes Anthropic’s Claude Managed Agents SDK as its baseline.** The Java, Python, and Node.js editions will follow its Agent, Environment, Session, and Event semantics. Adapters will map other providers onto the same calls so an application can switch to another provider that meets its requirements by changing one binding. <a href="https://github.com/anthropics/anthropic-sdk-java/tree/v3.6.0/anthropic-java-core/src/main/kotlin/com/anthropic/services/blocking/beta" target="_blank" rel="noopener noreferrer">Anthropic Java SDK source</a>
+**Managed Agent X takes Anthropic’s Claude Managed Agents SDK as its baseline.** The Java, Python, and Node.js editions follow its Agent, Environment, Session, and Event semantics. Adapters map other providers onto the same calls so an application can switch to another provider that meets its requirements by changing one binding. <a href="https://github.com/anthropics/anthropic-sdk-java/tree/v3.6.0/anthropic-java-core/src/main/kotlin/com/anthropic/services/blocking/beta" target="_blank" rel="noopener noreferrer">Anthropic Java SDK source</a>
+
+## Run a managed agent
+
+Configure the provider credential and resource IDs once, then change `MA_PROVIDER` or override `MA_ENDPOINT`. The same call handles all eleven providers.
+
+```sh
+python -m pip install '.[redis,aws]'
+MA_PROVIDER=CATPAW python examples/endpoint.py "Hello"
+```
+
+<a href="examples/README.md" target="_blank" rel="noopener noreferrer">Provider profiles and Redis worker</a> · <a href="https://github.com/zero-harness/managed-agent-x/blob/main/docs/provider-capabilities.en.md" target="_blank" rel="noopener noreferrer">Capability matrix</a> · <a href="https://github.com/zero-harness/managed-agent-x/blob/main/contracts/runtime" target="_blank" rel="noopener noreferrer">Shared contracts</a>
 
 ## Why use a managed agent?
 
@@ -22,7 +33,7 @@ We want teams to build agent applications with a harness supplied and operated b
 
 ## Who already runs the agent loop for you?
 
-| Provider | Adapter target · SDK in design |
+| Provider | Managed product |
 | --- | --- |
 | Anthropic | <a href="https://platform.claude.com/docs/en/managed-agents/sessions" target="_blank" rel="noopener noreferrer">Claude Managed Agents</a> |
 | Z.ai | <a href="https://docs.bigmodel.cn/cn/managed-agents/quickstart" target="_blank" rel="noopener noreferrer">Z Managed Agents</a> |
@@ -43,5 +54,3 @@ The CatPaw harness plans each step and selects a tool. Sandboxes isolate code ex
 ![CatPaw architecture with the harness on the left, sandboxes and server tools on the right, and a recoverable event queue above](assets/catpaw-brain-hand-decoupling.png)
 
 <a href="https://catpaw.meituan.com/docs#/agent/architecture" target="_blank" rel="noopener noreferrer">Source: Meituan CatPaw Managed Agents architecture</a>
-
-<a href="examples/README.md" target="_blank" rel="noopener noreferrer">Optional Redis Streams relay and multi-instance SSE example</a>
